@@ -1,1527 +1,1722 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0b0e14">
-<title>Factura Market — Маркетплейс цифровых товаров</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pulse — Мессенджер нового поколения</title>
+  <style>
+    :root {
+      --bg-main: #0e1621;
+      --bg-sidebar: #17212b;
+      --bg-card: #1f2c3a;
+      --bg-hover: #202b36;
+      --bg-active: #2b5278;
+      --bg-msg-out: #2b5278;
+      --bg-msg-in: #182533;
+      --text-primary: #f5f5f5;
+      --text-secondary: #8a99a8;
+      --accent: #3390ec;
+      --accent-hover: #287dd1;
+      --danger: #e53935;
+      --success: #43a047;
+      --warning: #ffb300;
+      --border: #101921;
+      --radius: 14px;
+    }
 
-<style>
-:root {
-  --bg: #0b0e14;
-  --panel: #131722;
-  --panel-card: #181d2a;
-  --panel-card-hover: #1f2536;
-  --border: #232a3d;
-  --border-light: #2c354d;
-  --text: #f0f3fa;
-  --text-muted: #8c97ad;
-  --accent: #5865f2;
-  --accent-cyan: #29b6f6;
-  --gold: #ffb703;
-  --green: #2ecc71;
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  --yoomoney: #8928e0;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
-}
+    body {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+    }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  min-height: 100vh;
-  line-height: 1.45;
-  padding-bottom: calc(40px + var(--safe-bottom));
-}
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
 
-button, input, select, textarea {
-  font-family: inherit;
-  color: inherit;
-}
-button { cursor: pointer; }
+    /* AUTH SCREEN */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top right, #1b2d42, #0e1621 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
 
-/* ЗУБЧАТАЯ СИНЯЯ ГАЛОЧКА FACTURA */
-.badge-factura-star {
-  display: inline-flex;
-  width: 17px;
-  height: 17px;
-  vertical-align: middle;
-  flex-shrink: 0;
-}
-.badge-factura-star svg {
-  width: 100%;
-  height: 100%;
-  fill: #1877f2;
-}
+    .auth-card {
+      background: var(--bg-sidebar);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 400px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      text-align: center;
+    }
 
-/* ШАПКА */
-.navbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba(14, 18, 27, 0.94);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border);
-  padding: calc(10px + var(--safe-top)) 16px 10px 16px;
-}
-.nav-inner {
-  max-width: 1240px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.logo-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-.logo-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #007aff, #7928ca);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  font-weight: 900;
-  box-shadow: 0 4px 14px rgba(0, 122, 255, 0.35);
-}
-.logo-title {
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: -0.4px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.market-badge {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: rgba(0, 122, 255, 0.15);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  text-transform: uppercase;
-}
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
 
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.balance-tag {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.balance-tag:hover { border-color: var(--gold); }
-.balance-tag.frozen {
-  border-color: var(--danger);
-  background: rgba(239, 68, 68, 0.1);
-  color: var(--danger);
-}
+    .auth-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
 
-.btn-nav-primary {
-  background: linear-gradient(135deg, #007aff, #5856d6);
-  border: none;
-  color: #fff;
-  padding: 8px 14px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.btn-nav-sec {
-  background: #dc2626;
-  border: none;
-  color: #fff;
-  padding: 8px 14px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
+    .auth-sub {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
 
-.user-nav-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  object-fit: cover;
-  cursor: pointer;
-  background: #252b3d;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 15px;
-}
+    .tabs {
+      display: flex;
+      background: var(--bg-main);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
 
-/* УВЕДОМЛЕНИЕ О БЛОКИРОВКЕ */
-.banned-notice {
-  background: #ef4444;
-  color: #fff;
-  padding: 12px 16px;
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
-  display: none;
-}
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
 
-/* ГЛАВНАЯ СТРАНИЦА */
-.main-wrapper {
-  max-width: 1240px;
-  margin: 18px auto 0 auto;
-  padding: 0 16px;
-}
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
 
-.hero-promo {
-  background: linear-gradient(135deg, #161b29 0%, #1e1b38 50%, #132238 100%);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 24px;
-  margin-bottom: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  box-shadow: 0 12px 36px rgba(0,0,0,0.4);
-}
-.hero-text h1 {
-  font-size: 24px;
-  font-weight: 800;
-  margin-bottom: 6px;
-}
-.hero-text p {
-  color: var(--text-muted);
-  font-size: 14px;
-  max-width: 620px;
-}
-.hero-btns {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.btn-hero {
-  padding: 10px 18px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 13px;
-  border: none;
-}
-.btn-hero.sell { background: #2ecc71; color: #0b0e14; }
-.btn-hero.support { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; }
-.btn-hero.sec { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; }
+    .form-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
 
-/* ФИЛЬТРЫ И ПОИСК */
-.categories-bar {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-}
-.category-btn {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  padding: 8px 16px;
-  border-radius: 12px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.category-btn.active, .category-btn:hover {
-  background: var(--panel-card);
-  border-color: var(--accent);
-  color: var(--text);
-}
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
 
-.search-box-wrap { margin-bottom: 20px; }
-.search-input {
-  width: 100%;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 12px 18px;
-  border-radius: 14px;
-  font-size: 14px;
-}
+    .input {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 11px;
+      padding: 11px 14px;
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
 
-/* СЕТКА ТОВАРОВ */
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
-}
-.product-card {
-  background: var(--panel-card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  cursor: pointer;
-  transition: transform 0.2s, border-color 0.2s;
-}
-.product-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-light);
-}
-.product-image-box {
-  height: 130px;
-  background: #111520;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-}
-.product-image-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.category-tag-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
-}
-.category-tag-badge.telegram { color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
-.category-tag-badge.discord { color: #818cf8; border: 1px solid rgba(129, 140, 248, 0.3); }
-.category-tag-badge.games { color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
-.category-tag-badge.other { color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+    .input:focus {
+      border-color: var(--accent);
+    }
 
-.product-content {
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-.product-title {
-  font-weight: 700;
-  font-size: 15px;
-  margin-bottom: 6px;
-}
-.product-desc {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 12px;
-  flex: 1;
-}
-.seller-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 12px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-}
-.seller-profile-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #38bdf8;
-  cursor: pointer;
-  text-decoration: underline;
-}
-.product-foot-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.product-price {
-  font-size: 18px;
-  font-weight: 900;
-}
-.btn-buy-card {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-}
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
 
-/* МОДАЛЬНЫЕ ОКНА */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(5, 7, 12, 0.78);
-  backdrop-filter: blur(8px);
-  z-index: 200;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-.modal-overlay.open { display: flex; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-card); color: var(--text-primary); }
+    .btn-secondary:hover { background: #273748; }
+    .btn-danger { background: rgba(229,57,53,0.15); color: #ff6b6b; }
+    .btn-danger:hover { background: rgba(229,57,53,0.28); }
+    .btn-success { background: rgba(67,160,71,0.2); color: #69f0ae; }
+    .btn-success:hover { background: rgba(67,160,71,0.32); }
+    .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
 
-.modal-box {
-  width: 100%;
-  max-width: 560px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.85);
-  display: flex;
-  flex-direction: column;
-  max-height: 92vh;
-}
-.modal-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #111520;
-}
-.modal-title {
-  font-size: 17px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.modal-close-btn {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 24px;
-  line-height: 1;
-}
-.modal-body {
-  padding: 20px;
-  overflow-y: auto;
-}
+    .error-msg {
+      color: #ff6b6b;
+      font-size: 13px;
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
 
-.form-group {
-  margin-bottom: 14px;
-}
-.form-group label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-muted);
-  margin-bottom: 6px;
-  text-transform: uppercase;
-}
-.form-group input, .form-group textarea, .form-group select {
-  width: 100%;
-  background: var(--panel-card);
-  border: 1px solid var(--border);
-  padding: 12px 14px;
-  border-radius: 12px;
-  font-size: 14px;
-  color: var(--text);
-}
-.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-  border-color: var(--accent);
-}
+    /* APP LAYOUT */
+    .app {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
 
-.btn-submit-action {
-  width: 100%;
-  padding: 14px;
-  border-radius: 12px;
-  border: none;
-  background: linear-gradient(135deg, #007aff, #5856d6);
-  color: #fff;
-  font-weight: 800;
-  font-size: 15px;
-  margin-top: 8px;
-}
+    .sidebar {
+      width: 340px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
 
-/* АВАТАРКИ */
-.avatar-preset-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.avatar-preset-item {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid transparent;
-  cursor: pointer;
-}
-.avatar-preset-item.selected {
-  border-color: var(--accent-cyan);
-}
+    .sidebar-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
 
-/* ОТЗЫВЫ */
-.review-card {
-  background: var(--panel-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 10px;
-}
-.review-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-  font-size: 13px;
-}
-.review-stars { color: var(--gold); }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.3px;
+    }
 
-/* ТИКЕТЫ */
-.ticket-card {
-  background: var(--panel-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 10px;
-}
-.ticket-status {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 800;
-}
-.ticket-status.open { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
-.ticket-status.resolved { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+      position: relative;
+    }
 
-/* ПАНЕЛЬ БЕЗОПАСНОСТИ */
-.sec-user-row {
-  background: var(--panel-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 10px;
-}
-.sec-btn-group {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-.btn-sec-act {
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: none;
-  font-size: 12px;
-  font-weight: 700;
-}
-.btn-sec-act.freeze { background: var(--warning); color: #000; }
-.btn-sec-act.unfreeze { background: var(--green); color: #000; }
-.btn-sec-act.ban { background: var(--danger); color: #fff; }
-.btn-sec-act.unban { background: var(--accent); color: #fff; }
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
 
-.owner-badge {
-  background: linear-gradient(135deg, #ffb703, #fb8500);
-  color: #000;
-  font-size: 10px;
-  font-weight: 900;
-  padding: 2px 6px;
-  border-radius: 6px;
-}
-</style>
+    .badge-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .search-box {
+      padding: 10px 14px;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      padding: 0 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pill {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: none;
+      background: var(--bg-main);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border-bottom: 1px solid rgba(255,255,255,0.02);
+    }
+
+    .chat-item:hover { background: var(--bg-hover); }
+    .chat-item.active { background: var(--bg-active); }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3390ec, #1c5da6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 17px;
+      color: #fff;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .avatar img, .avatar svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-sm { width: 38px; height: 38px; font-size: 14px; }
+    .avatar-lg { width: 84px; height: 84px; font-size: 30px; }
+
+    .chat-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .chat-name {
+      font-weight: 600;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-time {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .chat-preview {
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-item.active .chat-time,
+    .chat-item.active .chat-preview {
+      color: rgba(255,255,255,0.82);
+    }
+
+    .role-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+
+    .role-owner { background: rgba(255, 179, 0, 0.2); color: #ffd54f; }
+    .role-spec { background: rgba(51, 144, 236, 0.22); color: #64b5f6; }
+
+    /* MAIN CHAT AREA */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-main);
+      position: relative;
+    }
+
+    .chat-header {
+      height: 62px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .back-btn {
+      display: none;
+    }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-image: radial-gradient(rgba(51,144,236,0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--text-secondary);
+      max-width: 340px;
+      padding: 24px;
+      background: rgba(23, 33, 43, 0.85);
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 74%;
+    }
+
+    .msg-row.out {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-row.in {
+      align-self: flex-start;
+    }
+
+    .msg-bubble {
+      background: var(--bg-msg-in);
+      padding: 10px 14px;
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      word-break: break-word;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .msg-row.out .msg-bubble {
+      background: var(--bg-msg-out);
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-sender {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64b5f6;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .composer {
+      padding: 12px 16px;
+      background: var(--bg-sidebar);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+
+    .send-btn:hover { background: var(--accent-hover); transform: scale(1.04); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-sidebar);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .profile-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      margin-bottom: 18px;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .profile-login {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      margin-top: 3px;
+    }
+
+    .info-box {
+      background: var(--bg-main);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .agent-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .agent-pick {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      transition: 0.15s;
+    }
+
+    .agent-pick:hover { transform: scale(1.06); }
+    .agent-pick.selected { border-color: #69f0ae; box-shadow: 0 0 0 2px rgba(105,240,174,0.3); }
+    .agent-pick.taken { opacity: 0.28; cursor: not-allowed; }
+
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    /* SUPPORT BANNER */
+    .support-header-card {
+      background: linear-gradient(135deg, rgba(51,144,236,0.16), rgba(23,33,43,0.9));
+      border: 1px solid rgba(51,144,236,0.3);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; }
+      .main { display: none; width: 100%; }
+      .app.chat-open .sidebar { display: none; }
+      .app.chat-open .main { display: flex; }
+      .back-btn { display: inline-flex; }
+      .msg-row { max-width: 86%; }
+    }
+  </style>
 </head>
 <body>
 
-<svg style="display:none;">
-  <symbol id="icon-verified-star" viewBox="0 0 24 24">
-    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 1L14.7 3.2L18.1 3.2L19.2 6.4L22.2 7.8L21.7 11.2L23.4 14.2L21.3 16.9L21.3 20.3L18 21.2L16 23.9L12.7 22.8L9.5 24.3L7.7 21.4L4.3 20.9L4 17.5L1.7 15L3.1 11.9L2.3 8.5L5.4 6.8L6.2 3.5L9.6 3.2L12 1ZM10.5 16.2L17.2 9.5L15.8 8.1L10.5 13.4L8.2 11.1L6.8 12.5L10.5 16.2Z"/>
-  </symbol>
-</svg>
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-logo" id="authLogo"></div>
+      <div class="auth-title">Pulse</div>
+      <div class="auth-sub">Быстрый и защищённый мессенджер</div>
 
-<!-- БАННЕР БЛОКИРОВКИ ЗА МОШЕННИЧЕСТВО -->
-<div id="banNoticeHeader" class="banned-notice">
-  ⛔ ВАШ АККАУНТ ЗАБЛОКИРОВАН СЛУЖБОЙ БЕЗОПАСНОСТИ FACTURA ЗА МОШЕННИЧЕСТВО. ТОРГОВЫЕ ОПЕРАЦИИ ОГРАНИЧЕНЫ.
-</div>
-
-<!-- НАВБАР -->
-<header class="navbar">
-  <div class="nav-inner">
-    <div class="logo-box" onclick="filterCategory('all')">
-      <div class="logo-icon">F</div>
-      <div class="logo-title">
-        <span>Factura</span>
-        <span class="badge-factura-star"><svg><use href="#icon-verified-star"></use></svg></span>
-        <span class="market-badge">Market</span>
-      </div>
-    </div>
-
-    <div class="nav-actions">
-      <!-- БАЛАНС (СТАРТУЕТ С 0 ₽) -->
-      <div class="balance-tag" id="userBalanceBtn" title="Пополнить через ЮMoney">
-        <span>💰</span>
-        <span id="navBalanceVal">0</span> ₽
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Вход</button>
+        <button class="tab-btn" id="tabReg" onclick="switchAuthTab('register')">Регистрация</button>
       </div>
 
-      <button class="btn-nav-primary" id="btnOpenCreateItem">
-        <span>+</span> <span>Продать</span>
-      </button>
-
-      <!-- ТИКЕТЫ В ПОДДЕРЖКУ / СБ -->
-      <button class="btn-nav-primary" id="btnOpenTicketsModal" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);">
-        ✉️ Тикеты
-      </button>
-
-      <!-- ПАНЕЛЬ СЛУЖБЫ БЕЗОПАСНОСТИ (ВИДНА ТОЛЬКО SHVED) -->
-      <button class="btn-nav-sec" id="btnOpenSecurityPanel" style="display:none;">
-        🛡️ СБ Панель
-      </button>
-
-      <!-- АВАТАРКА -->
-      <img id="navUserAvatar" class="user-nav-avatar" src="" alt="avatar">
-    </div>
-  </div>
-</header>
-
-<div class="main-wrapper">
-
-  <div class="hero-promo">
-    <div class="hero-text">
-      <h1>Factura Market — Честный маркетплейс</h1>
-      <p>Покупка и продажа Telegram, Discord, Steam и игр с защитой Службы Безопасности. Реальные отзывы и прямая система тикетов.</p>
-    </div>
-    <div class="hero-btns">
-      <button class="btn-hero sell" onclick="document.getElementById('btnOpenCreateItem').click()">
-        + Выставить товар
-      </button>
-      <button class="btn-hero support" onclick="document.getElementById('btnOpenTicketsModal').click()">
-        ✉️ Написать тикет в СБ
-      </button>
-      <button class="btn-hero sec" id="btnHeroSecurity" style="display:none;" onclick="document.getElementById('btnOpenSecurityPanel').click()">
-        🛡️ Управление СБ
-      </button>
-    </div>
-  </div>
-
-  <div class="categories-bar">
-    <button class="category-btn active" data-cat="all" onclick="filterCategory('all')">Все товары</button>
-    <button class="category-btn" data-cat="telegram" onclick="filterCategory('telegram')">📱 Telegram</button>
-    <button class="category-btn" data-cat="discord" onclick="filterCategory('discord')">🎮 Discord</button>
-    <button class="category-btn" data-cat="games" onclick="filterCategory('games')">🕹️ Игры</button>
-    <button class="category-btn" data-cat="other" onclick="filterCategory('other')">📦 Другое</button>
-  </div>
-
-  <div class="search-box-wrap">
-    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию или описанию товара...">
-  </div>
-
-  <div class="products-grid" id="productsGrid"></div>
-
-</div>
-
-<!-- ================= 1. МОДАЛКА РЕГИСТРАЦИИ И ВХОДА ================= -->
-<div class="modal-overlay" id="authModal">
-  <div class="modal-box" style="max-width: 420px;">
-    <div class="modal-header">
-      <div class="modal-title" id="authModalTitle">Регистрация в Factura Market</div>
-      <button class="modal-close-btn" onclick="closeModal('authModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <form id="authForm">
-        <div class="form-group" id="emailGroup">
-          <label>Электронная почта</label>
-          <input type="email" id="authEmail" placeholder="name@example.com" required>
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div class="form-group" id="nameGroup" style="display:none;">
+          <label>Ваше имя (отображается в чатах и поддержке)</label>
+          <input type="text" id="authName" class="input" placeholder="Например: Алексей" />
         </div>
         <div class="form-group">
-          <label>Никнейм / Логин</label>
-          <input type="text" id="authLogin" placeholder="Ваш никнейм" required>
+          <label>Логин</label>
+          <input type="text" id="authLogin" class="input" placeholder="Введите логин" required />
         </div>
         <div class="form-group">
           <label>Пароль</label>
-          <input type="password" id="authPass" placeholder="Минимум 6 символов" minlength="6" required>
+          <input type="password" id="authPass" class="input" placeholder="Введите пароль" required />
         </div>
-        <button type="submit" class="btn-submit-action" id="authSubmitBtn">Зарегистрироваться</button>
+        <div class="error-msg" id="authError"></div>
+        <button type="submit" class="btn" id="authSubmitBtn">Войти в Pulse</button>
       </form>
-      <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--text-muted);">
-        <span id="authSwitchPrompt">Уже зарегистрированы?</span>
-        <button type="button" id="authSwitchBtn" style="background:none;border:none;color:#38bdf8;font-weight:700;margin-left:4px;">Войти</button>
-      </div>
-      <div style="font-size:11px;color:var(--text-muted);margin-top:14px;background:rgba(0,0,0,0.25);padding:10px;border-radius:10px;">
-        🛡️ Аккаунт Владельца и Службы Безопасности:<br>Ник: <b>Shved</b> | Пароль: <b>shved2007</b>
-      </div>
     </div>
   </div>
-</div>
 
-<!-- ================= 2. МОДАЛКА ПОПОЛНЕНИЯ ЧЕРЕЗ ЮMONEY ================= -->
-<div class="modal-overlay" id="topupModal">
-  <div class="modal-box" style="max-width: 460px;">
-    <div class="modal-header">
-      <div class="modal-title">🟣 Пополнение баланса через ЮMoney</div>
-      <button class="modal-close-btn" onclick="closeModal('topupModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">
-        Официальная форма перевода на кошелёк <b>ЮMoney</b> маркетплейса Factura.
+  <!-- MAIN APP -->
+  <div id="app" class="app" style="display:none;">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand" id="sidebarBrand"></div>
+        <div style="display:flex; gap:4px;">
+          <button class="icon-btn" title="Мой профиль" onclick="openMyProfile()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+          </button>
+          <button class="icon-btn" title="Выйти" onclick="logout()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div style="background:#181226;border:1px solid #3d2366;border-radius:12px;padding:12px;margin-bottom:16px;">
-        <div style="font-size:11px;color:#c084fc;font-weight:800;text-transform:uppercase;">Получатель:</div>
-        <div style="font-size:15px;font-weight:900;color:#fff;font-family:monospace;">4100119652998051</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Назначение платежа: Пополнение баланса Factura</div>
+      <div class="search-box">
+        <input type="text" id="searchInput" class="input" placeholder="Поиск пользователей и чатов..." oninput="renderSidebar()" />
       </div>
 
-      <!-- НАСТОЯЩАЯ ФОРМА ОПЛАТЫ YOOMONEY QUICKPAY -->
-      <form method="POST" action="https://yoomoney.ru/quickpay/confirm.xml" target="_blank" id="yoomoneyRealForm">
-        <!-- Номер кошелька -->
-        <input type="hidden" name="receiver" value="4100119652998051">
-        <input type="hidden" name="formcomment" value="Factura Market: Пополнение счёта">
-        <input type="hidden" name="short-dest" value="Factura Market">
-        <input type="hidden" name="quickpay-form" value="shop">
-        <input type="hidden" name="targets" value="Пополнение баланса Factura">
-        <input type="hidden" name="label" id="ymPaymentLabel" value="">
-
-        <div class="form-group">
-          <label>Сумма пополнения (₽)</label>
-          <input type="number" name="sum" id="topupSumInput" min="10" value="500" required>
-        </div>
-
-        <div class="form-group">
-          <label>Способ оплаты</label>
-          <select name="paymentType">
-            <option value="PC">Кошелёк ЮMoney</option>
-            <option value="AC" selected>Банковская карта (Любой банк РФ)</option>
-          </select>
-        </div>
-
-        <button type="submit" class="btn-submit-action" style="background:var(--yoomoney);color:#fff;" id="btnGoToYoomoney">
-          Перейти к оплате в ЮMoney →
-        </button>
-      </form>
-
-      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);text-align:center;">
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
-          После завершения перевода в ЮMoney нажмите кнопку ниже для зачисления на баланс:
-        </div>
-        <button class="btn-buy-card" id="btnConfirmPaidManual" style="background:#10b981;width:100%;padding:10px;">
-          ✓ Я оплатил перевод в ЮMoney (Зачислить)
+      <div class="nav-pills" id="navPills">
+        <button class="pill active" id="pillChats" onclick="setSidebarMode('chats')">Чаты</button>
+        <button class="pill" id="pillUsers" onclick="setSidebarMode('users')">Люди</button>
+        <button class="pill" id="pillSupport" onclick="setSidebarMode('support')">
+          Поддержка <span id="supportUnreadBadge" style="display:none; background:#fff; color:#0e1621; border-radius:8px; padding:0 5px; font-size:10px;"></span>
         </button>
       </div>
-    </div>
-  </div>
-</div>
 
-<!-- ================= 3. МОДАЛКА ВЫСТАВЛЕНИЯ ТОВАРА ================= -->
-<div class="modal-overlay" id="createItemModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <div class="modal-title">📦 Выставить товар на продажу</div>
-      <button class="modal-close-btn" onclick="closeModal('createItemModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <form id="createItemForm">
-        <div class="form-group">
-          <label>Категория</label>
-          <select id="itemCategory" required>
-            <option value="telegram">Telegram аккаунт</option>
-            <option value="discord">Discord аккаунт / Nitro</option>
-            <option value="games">Игра / Steam / Ключ</option>
-            <option value="other">Прочее / Софт</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Название товара</label>
-          <input type="text" id="itemTitle" placeholder="Например: Telegram аккаунт 2020 года" required>
-        </div>
-        <div class="form-group">
-          <label>Цена (₽)</label>
-          <input type="number" id="itemPrice" min="1" placeholder="300" required>
-        </div>
-        <div class="form-group">
-          <label>Ссылка на картинку (необязательно)</label>
-          <input type="url" id="itemImg" placeholder="https://...">
-        </div>
-        <div class="form-group">
-          <label>Описание</label>
-          <textarea id="itemDesc" rows="3" placeholder="Укажите подробности товара..." required></textarea>
-        </div>
-        <div class="form-group">
-          <label>Данные для выдачи покупателю после оплаты</label>
-          <textarea id="itemSecret" rows="2" placeholder="Логин:пароль, токен или ссылка..." required></textarea>
-        </div>
-        <button type="submit" class="btn-submit-action">Опубликовать товар</button>
-      </form>
-    </div>
-  </div>
-</div>
+      <div class="chat-list" id="chatList"></div>
+    </aside>
 
-<!-- ================= 4. МОДАЛКА ТИКЕТОВ В СЛУЖБУ БЕЗОПАСНОСТИ ================= -->
-<div class="modal-overlay" id="ticketsModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <div class="modal-title">✉️ Тикеты в Службу Безопасности</div>
-      <button class="modal-close-btn" onclick="closeModal('ticketsModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <form id="createTicketForm" style="margin-bottom:20px;background:var(--panel-card);padding:14px;border-radius:14px;border:1px solid var(--border);">
-        <div style="font-weight:800;font-size:14px;margin-bottom:8px;">Создать новое обращение:</div>
-        <div class="form-group">
-          <label>Тема обращения</label>
-          <select id="ticketSubject" required>
-            <option value="Мошенничество / Скам">Мошенничество / Скам продавца</option>
-            <option value="Проблема с пополнением ЮMoney">Проблема с пополнением ЮMoney</option>
-            <option value="Невалидный товар">Невалидный аккаунт / товар</option>
-            <option value="Вопрос по безопасности">Вопрос по безопасности / разморозке</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Ник нарушителя (если есть)</label>
-          <input type="text" id="ticketSuspect" placeholder="Никнейм продавца или пользователя">
-        </div>
-        <div class="form-group">
-          <label>Описание ситуации</label>
-          <textarea id="ticketMessage" rows="3" placeholder="Подробно опишите суть обращения..." required></textarea>
-        </div>
-        <button type="submit" class="btn-submit-action" style="background:#38bdf8;color:#0b0e14;">Отправить тикет</button>
-      </form>
-
-      <div style="font-weight:800;font-size:14px;margin-bottom:10px;">История ваших тикетов:</div>
-      <div id="userTicketsList"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ================= 5. МОДАЛКА ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ И ОТЗЫВОВ ================= -->
-<div class="modal-overlay" id="userProfileModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <div class="modal-title" id="sellerProfileTitle">Профиль пользователя</div>
-      <button class="modal-close-btn" onclick="closeModal('userProfileModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
-        <img id="sellerProfileAvatar" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);" src="" alt="">
-        <div>
-          <div style="font-size:18px;font-weight:900;" id="sellerProfileName">User</div>
-          <div style="font-size:13px;color:var(--text-muted);" id="sellerProfileStats">Отзывов: 0 | Рейтинг: 5.0 ★</div>
-        </div>
+    <!-- CHAT WINDOW -->
+    <main class="main" id="mainPane">
+      <div id="emptyChatState" class="empty-state">
+        <div id="emptyLogo" style="margin-bottom:12px;"></div>
+        <h3 style="margin-bottom:6px; color:#fff;">Добро пожаловать в Pulse</h3>
+        <p style="font-size:13.5px; line-height:1.5;">Выберите чат слева, найдите зарегистрированного пользователя во вкладке «Люди» или напишите в раздел «Поддержка».</p>
       </div>
 
-      <!-- ФОРМА ДОБАВЛЕНИЯ ОТЗЫВА -->
-      <form id="addReviewForm" style="background:var(--panel-card);padding:14px;border-radius:14px;border:1px solid var(--border);margin-bottom:16px;">
-        <div style="font-weight:800;font-size:13px;margin-bottom:8px;">Оставить отзыв о продавце:</div>
-        <div class="form-group">
-          <label>Оценка</label>
-          <select id="reviewRating">
-            <option value="5">★★★★★ (5 - Отлично, всё честно)</option>
-            <option value="4">★★★★☆ (4 - Хорошо)</option>
-            <option value="3">★★★☆☆ (3 - Нормально)</option>
-            <option value="2">★★☆☆☆ (2 - Плохо)</option>
-            <option value="1">★☆☆☆☆ (1 - Обман / Мошенник)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Ваш отзыв</label>
-          <textarea id="reviewText" rows="2" placeholder="Опишите опыт сделки с пользователем..." required></textarea>
-        </div>
-        <button type="submit" class="btn-buy-card" style="width:100%;">Опубликовать отзыв</button>
-      </form>
-
-      <div style="font-weight:800;font-size:14px;margin-bottom:10px;">Все отзывы о пользователе:</div>
-      <div id="sellerReviewsList"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ================= 6. МОДАЛКА МОЕГО ПРОФИЛЯ И СМЕНЫ АВАТАРКИ ================= -->
-<div class="modal-overlay" id="myProfileModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <div class="modal-title">👤 Мой профиль</div>
-      <button class="modal-close-btn" onclick="closeModal('myProfileModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
-        <img id="myModalAvatar" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);" src="" alt="">
-        <div>
-          <div style="font-size:18px;font-weight:800;" id="myModalName">Username</div>
-          <div style="font-size:13px;color:var(--text-muted);">
-            Баланс: <b style="color:var(--gold);"><span id="myModalBalance">0</span> ₽</b>
+      <div id="activeChatView" style="display:none; flex-direction:column; height:100%;">
+        <header class="chat-header">
+          <div class="chat-header-left" onclick="openActiveTargetProfile()">
+            <button class="icon-btn back-btn" onclick="event.stopPropagation(); closeMobileChat()">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="avatar avatar-sm" id="chatHeaderAvatar"></div>
+            <div style="min-width:0;">
+              <div class="chat-name" id="chatHeaderName"></div>
+              <div style="font-size:12px; color:var(--text-secondary);" id="chatHeaderSub"></div>
+            </div>
           </div>
-        </div>
-      </div>
+          <div id="chatHeaderActions"></div>
+        </header>
 
-      <div class="form-group">
-        <label>Готовые аватарки на выбор:</label>
-        <div class="avatar-preset-grid" id="avatarPresetGrid"></div>
-      </div>
+        <div class="messages-area" id="messagesArea"></div>
 
-      <div class="form-group">
-        <label>Или вставьте ссылку на картинку:</label>
-        <div style="display:flex;gap:8px;">
-          <input type="url" id="customAvatarInput" placeholder="https://...">
-          <button type="button" class="btn-buy-card" id="btnSaveCustomAvatar">ОК</button>
-        </div>
+        <form class="composer" onsubmit="sendMessage(event)">
+          <input type="text" id="messageInput" class="input" placeholder="Написать сообщение..." autocomplete="off" />
+          <button type="submit" class="send-btn" title="Отправить">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </form>
       </div>
+    </main>
+  </div>
 
-      <div class="form-group">
-        <label>Или загрузите файл с устройства:</label>
-        <input type="file" id="fileAvatarInput" accept="image/*">
+  <!-- PROFILE / ADMIN MODAL -->
+  <div class="modal-backdrop" id="profileModal" onclick="if(event.target===this) closeModal('profileModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="profileModalTitle">Профиль</div>
+        <button class="icon-btn" onclick="closeModal('profileModal')">✕</button>
       </div>
-
-      <div style="display:flex;gap:10px;margin-top:20px;">
-        <button class="btn-submit-action" style="background:#232a3d;" onclick="openAuthModal(false)">Сменить аккаунт</button>
-        <button class="btn-submit-action" style="background:#ef4444;" onclick="logout()">Выйти</button>
-      </div>
+      <div id="profileModalBody"></div>
     </div>
   </div>
-</div>
 
-<!-- ================= 7. ПАНЕЛЬ СЛУЖБЫ БЕЗОПАСНОСТИ (SHVED) ================= -->
-<div class="modal-overlay" id="securityPanelModal">
-  <div class="modal-box" style="max-width: 760px;">
-    <div class="modal-header">
-      <div class="modal-title" style="color:#f87171;">
-        🛡️ Служба Безопасности Factura (Контроль мошенничества)
-      </div>
-      <button class="modal-close-btn" onclick="closeModal('securityPanelModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div style="background:#161c28;border:1px solid #28334a;border-radius:12px;padding:12px;margin-bottom:16px;font-size:13px;">
-        Права СБ: заморозка средств на кошельке, блокировка за мошенничество, рассмотрение тикетов пользователей.
-      </div>
+  <script>
+    const STORAGE_KEY = "pulse_messenger_state_v1";
 
-      <div style="font-size:14px;font-weight:800;margin-bottom:10px;">Все тикеты пользователей:</div>
-      <div id="allTicketsSecurityList" style="margin-bottom:20px;"></div>
-
-      <div style="font-size:14px;font-weight:800;margin-bottom:10px;">Зарегистрированные пользователи:</div>
-      <div id="securityUsersList"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ================= 8. МОДАЛКА ПОКУПКИ ТОВАРА ================= -->
-<div class="modal-overlay" id="buyModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <div class="modal-title">🛒 Покупка товара</div>
-      <button class="modal-close-btn" onclick="closeModal('buyModal')">&times;</button>
-    </div>
-    <div class="modal-body" id="buyModalBody"></div>
-  </div>
-</div>
-
-<script>
-(function() {
-
-  var PRESETS = [
-    'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop',
-    'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150&h=150&fit=crop',
-    'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop',
-    'https://images.unsplash.com/photo-1628157582853-a796fa650a6a?w=150&h=150&fit=crop'
-  ];
-
-  // БАЗА ДАННЫХ: БЕЗ ФЕЙКОВЫХ ЮЗЕРОВ, У ВСЕХ БАЛАНС 0
-  var users = [
-    {
-      email: 'shved@factura.market',
-      username: 'Shved',
-      pass: 'shved2007',
-      role: 'owner',
-      balance: 0, // У ВСЕХ СТРОГО 0 ₽
-      isFrozen: false,
-      isBlocked: false,
-      avatar: PRESETS[0]
-    }
-  ];
-
-  var products = [];
-  var tickets = [];
-  var reviews = [];
-  var currentUsername = 'Shved';
-  var selectedProfileTarget = null;
-  var isRegisterMode = true;
-
-  function loadState() {
-    try {
-      var su = localStorage.getItem('factura_v10_users');
-      var sp = localStorage.getItem('factura_v10_products');
-      var st = localStorage.getItem('factura_v10_tickets');
-      var sr = localStorage.getItem('factura_v10_reviews');
-      var sc = localStorage.getItem('factura_v10_cur');
-      if (su) users = JSON.parse(su);
-      if (sp) products = JSON.parse(sp);
-      if (st) tickets = JSON.parse(st);
-      if (sr) reviews = JSON.parse(sr);
-      if (sc) currentUsername = sc;
-    } catch(e) {}
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem('factura_v10_users', JSON.stringify(users));
-      localStorage.setItem('factura_v10_products', JSON.stringify(products));
-      localStorage.setItem('factura_v10_tickets', JSON.stringify(tickets));
-      localStorage.setItem('factura_v10_reviews', JSON.stringify(reviews));
-      localStorage.setItem('factura_v10_cur', currentUsername);
-    } catch(e) {}
-  }
-
-  loadState();
-
-  function getCurrentUser() {
-    var u = users.find(function(x) { return x.username.toLowerCase() === currentUsername.toLowerCase(); });
-    if (!u) {
-      u = users[0];
-      currentUsername = u.username;
-    }
-    return u;
-  }
-
-  function updateUI() {
-    var cur = getCurrentUser();
-
-    document.getElementById('navBalanceVal').textContent = cur.balance;
-    document.getElementById('navUserAvatar').src = cur.avatar;
-
-    var banNotice = document.getElementById('banNoticeHeader');
-    var balanceBtn = document.getElementById('userBalanceBtn');
-
-    if (cur.isBlocked) {
-      banNotice.style.display = 'block';
-      balanceBtn.classList.add('frozen');
-    } else if (cur.isFrozen) {
-      banNotice.style.display = 'block';
-      banNotice.textContent = '⚠️ ВАШ КОШЕЛЁК ЗАМОРОЖЕН СЛУЖБОЙ БЕЗОПАСНОСТИ FACTURA.';
-      balanceBtn.classList.add('frozen');
-    } else {
-      banNotice.style.display = 'none';
-      balanceBtn.classList.remove('frozen');
+    // Собственный логотип Pulse (SVG)
+    function getPulseLogoSVG(size = 34) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pulseGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#2563eb"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="url(#pulseGrad)"/>
+          <path d="M8 25H15L19.5 14L26 34L31 21L34 25H40" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
     }
 
-    var isOwnerOrSec = (cur.role === 'owner' || cur.role === 'security' || cur.username === 'Shved');
-    document.getElementById('btnOpenSecurityPanel').style.display = isOwnerOrSec ? 'flex' : 'none';
-    document.getElementById('btnHeroSecurity').style.display = isOwnerOrSec ? 'inline-block' : 'none';
-
-    renderProducts();
-    renderSecurityPanel();
-    renderUserTickets();
-  }
-
-  window.openModal = function(id) { document.getElementById(id).classList.add('open'); };
-  window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
-
-  // РЕНДЕР ТОВАРОВ
-  function renderProducts() {
-    var grid = document.getElementById('productsGrid');
-    grid.innerHTML = '';
-    var q = document.getElementById('searchInput').value.trim().toLowerCase();
-
-    var filtered = products.filter(function(p) {
-      return (p.title.toLowerCase().indexOf(q) !== -1 || p.desc.toLowerCase().indexOf(q) !== -1);
-    });
-
-    if (!filtered.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);font-size:14px;">Пока нет опубликованных товаров. Нажмите «+ Продать», чтобы выставить свой аккаунт или игру!</div>';
-      return;
+    // Оригинальная синяя зубчатая 8-лучевая галочка верификации
+    function getVerifiedBadgeSVG(size = 17) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="flex-shrink:0; vertical-align:middle;" title="Подтверждённый аккаунт">
+          <path d="M12 1.5L14.9 3.6L18.5 3.4L19.9 6.7L22.8 8.9L21.9 12.4L22.8 15.9L19.9 18.1L18.5 21.4L14.9 21.2L12 23.3L9.1 21.2L5.5 21.4L4.1 18.1L1.2 15.9L2.1 12.4L1.2 8.9L4.1 6.7L5.5 3.4L9.1 3.6L12 1.5Z" fill="#29a9ea"/>
+          <path d="M8.2 12.3L10.8 14.9L16.1 9.4" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
     }
 
-    filtered.forEach(function(p) {
-      var card = document.createElement('div');
-      card.className = 'product-card';
+    // 20 уникальных встроенных служебных аватарок агентов поддержки (без повторений)
+    const AGENT_PALETTES = [
+      ["#1e3a8a", "#3b82f6", "#93c5fd"],
+      ["#064e3b", "#10b981", "#6ee7b7"],
+      ["#4c1d95", "#8b5cf6", "#c4b5fd"],
+      ["#7c2d12", "#f97316", "#fdba74"],
+      ["#831843", "#ec4899", "#f9a8d4"],
+      ["#164e63", "#06b6d4", "#67e8f9"],
+      ["#312e81", "#6366f1", "#a5b4fc"],
+      ["#14532d", "#22c55e", "#86efac"],
+      ["#701a75", "#d946ef", "#f0abfc"],
+      ["#78350f", "#f59e0b", "#fcd34d"],
+      ["#1e293b", "#475569", "#cbd5e1"],
+      ["#881337", "#f43f5e", "#fda4af"],
+      ["#115e59", "#14b8a6", "#5eead4"],
+      ["#3b0764", "#a855f7", "#d8b4fe"],
+      ["#1d4ed8", "#0ea5e9", "#7dd3fc"],
+      ["#365314", "#84cc16", "#bef264"],
+      ["#9a3412", "#ea580c", "#fed7aa"],
+      ["#0f766e", "#2dd4bf", "#99f6e4"],
+      ["#4338ca", "#818cf8", "#c7d2fe"],
+      ["#9f1239", "#fb7185", "#fecdd3"]
+    ];
 
-      var seller = users.find(function(u) { return u.username === p.seller; }) || { avatar: PRESETS[0] };
+    function getSpecialistAvatarSVG(avatarIndex, specialistCode = "") {
+      const idx = ((Number(avatarIndex) || 1) - 1 + 20) % 20;
+      const [c1, c2, c3] = AGENT_PALETTES[idx];
+      const visorStyle = idx % 4;
+      const antennaStyle = idx % 3;
 
-      card.innerHTML = 
-        '<div class="product-image-box">' +
-          '<span class="category-tag-badge ' + p.category + '">' + p.category + '</span>' +
-          '<img src="' + (p.img || PRESETS[0]) + '">' +
-        '</div>' +
-        '<div class="product-content">' +
-          '<div class="product-title">' + p.title + '</div>' +
-          '<div class="product-desc">' + p.desc + '</div>' +
-          '<div class="seller-line">' +
-            '<span class="seller-profile-link" onclick="openUserProfile(\'' + p.seller + '\')">👤 ' + p.seller + '</span>' +
-            '<span style="font-size:11px;color:var(--gold);">★ Отзывы</span>' +
-          '</div>' +
-          '<div class="product-foot-row">' +
-            '<div class="product-price">' + p.price + ' ₽</div>' +
-            '<button class="btn-buy-card" onclick="openBuyModal(' + p.id + ')">Купить</button>' +
-          '</div>' +
-        '</div>';
+      let visor = "";
+      if (visorStyle === 0) {
+        visor = `<rect x="27" y="34" width="26" height="10" rx="5" fill="#0f172a"/><circle cx="35" cy="39" r="2.5" fill="${c3}"/><circle cx="45" cy="39" r="2.5" fill="${c3}"/>`;
+      } else if (visorStyle === 1) {
+        visor = `<path d="M28 38C28 34 52 34 52 38C52 43 46 45 40 45C34 45 28 43 28 38Z" fill="#0f172a"/><path d="M33 39H37M43 39H47" stroke="${c3}" stroke-width="2.6" stroke-linecap="round"/>`;
+      } else if (visorStyle === 2) {
+        visor = `<circle cx="34" cy="39" r="4" fill="#0f172a"/><circle cx="46" cy="39" r="4" fill="#0f172a"/><circle cx="34" cy="39" r="1.8" fill="${c3}"/><circle cx="46" cy="39" r="1.8" fill="${c3}"/>`;
+      } else {
+        visor = `<rect x="28" y="35" width="24" height="8" rx="4" fill="#0f172a"/><path d="M32 39L35 37L38 39M42 39L45 37L48 39" stroke="${c3}" stroke-width="2.2" stroke-linecap="round"/>`;
+      }
 
-      grid.appendChild(card);
-    });
-  }
+      let topBadge = "";
+      if (antennaStyle === 0) {
+        topBadge = `<line x1="40" y1="14" x2="40" y2="21" stroke="${c3}" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="12" r="3" fill="#fff"/>`;
+      } else if (antennaStyle === 1) {
+        topBadge = `<polygon points="40,10 44,18 36,18" fill="${c3}"/>`;
+      } else {
+        topBadge = `<rect x="34" y="13" width="12" height="5" rx="2.5" fill="${c3}"/>`;
+      }
 
-  document.getElementById('searchInput').addEventListener('input', renderProducts);
+      return `
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ag_${idx}_${specialistCode}" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="80" height="80" fill="url(#ag_${idx}_${specialistCode})"/>
+          <!-- Плечи агента -->
+          <path d="M18 76C18 61 27 55 40 55C53 55 62 61 62 76" fill="#0f172a" opacity="0.88"/>
+          <path d="M35 55L40 65L45 55" fill="${c3}"/>
+          <!-- Дужка гарнитуры -->
+          <path d="M21 39C21 26 29 19 40 19C51 19 59 26 59 39" stroke="#e2e8f0" stroke-width="3.5" fill="none"/>
+          ${topBadge}
+          <!-- Голова / шлем агента -->
+          <rect x="24" y="23" width="32" height="28" rx="14" fill="#f8fafc"/>
+          ${visor}
+          <!-- Наушники и микрофон -->
+          <rect x="17" y="32" width="6" height="14" rx="3" fill="${c3}"/>
+          <rect x="57" y="32" width="6" height="14" rx="3" fill="${c3}"/>
+          <path d="M20 45C20 51 27 52 34 52" stroke="#cbd5e1" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <circle cx="35" cy="52" r="2.2" fill="${c3}"/>
+          <!-- Номер слота -->
+          <rect x="24" y="65" width="32" height="12" rx="6" fill="rgba(0,0,0,0.55)"/>
+          <text x="40" y="73.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700" font-family="monospace">#${specialistCode || String(idx + 1).padStart(2, "0")}</text>
+        </svg>
+      `;
+    }
 
-  // ПОКУПКА
-  window.openBuyModal = function(id) {
-    var p = products.find(function(x) { return x.id === id; });
-    if (!p) return;
-    var cur = getCurrentUser();
+    // Инициализация хранилища (только Владелец Shved, без выдуманных пользователей)
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          return JSON.parse(raw);
+        } catch (e) {}
+      }
+      const initial = {
+        currentUserId: null,
+        users: [
+          {
+            id: "owner_shved",
+            login: "Shved",
+            password: "video40",
+            name: "Shved",
+            role: "owner", // owner | specialist | user
+            verified: true,
+            avatarUrl: "",
+            specialistNumber: null,
+            specialistAvatarIndex: null,
+            createdAt: Date.now()
+          }
+        ],
+        directMessages: [], // { id, fromId, toId, text, ts }
+        supportTickets: []  // { id, userId, messages: [{ id, senderType: 'user'|'staff', staffUserId, text, ts }] }
+      };
+      saveState(initial);
+      return initial;
+    }
 
-    var body = document.getElementById('buyModalBody');
-    body.innerHTML = 
-      '<div style="font-size:16px;font-weight:800;margin-bottom:6px;">' + p.title + '</div>' +
-      '<div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">' + p.desc + '</div>' +
-      '<div style="background:var(--panel-card);padding:12px;border-radius:12px;border:1px solid var(--border);margin-bottom:14px;">' +
-        '<div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Стоимость:</span><b>' + p.price + ' ₽</b></div>' +
-        '<div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Ваш баланс:</span><b>' + cur.balance + ' ₽</b></div>' +
-        '<div style="display:flex;justify-content:space-between;"><span>Продавец:</span><b>' + p.seller + '</b></div>' +
-      '</div>' +
-      '<button class="btn-submit-action" id="btnPayGoods" style="background:#2ecc71;color:#0b0e14;">Подтвердить оплату</button>';
+    function saveState(nextState = state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    }
 
-    openModal('buyModal');
+    let state = loadState();
+    let authMode = "login";
+    let sidebarMode = "chats"; // chats | users | support
+    let activeTarget = null;   // { type: 'dm', userId } | { type: 'support_user' } | { type: 'support_ticket', ticketUserId }
 
-    document.getElementById('btnPayGoods').onclick = function() {
-      if (cur.isBlocked) return alert('Ваш аккаунт заблокирован за мошенничество!');
-      if (cur.isFrozen) return alert('Ваш баланс заморожен Службой Безопасности!');
-      if (cur.balance < p.price) {
-        alert('Недостаточно средств на балансе! Пополните счёт через ЮMoney.');
-        closeModal('buyModal');
-        openModal('topupModal');
+    function getCurrentUser() {
+      return state.users.find(u => u.id === state.currentUserId) || null;
+    }
+
+    function getUserById(id) {
+      return state.users.find(u => u.id === id) || null;
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // Генерация уникального 3-значного номера (100..999) без повторений
+    function generateUniqueSpecialistNumber() {
+      const used = new Set(
+        state.users
+          .filter(u => u.role === "specialist" && u.specialistNumber)
+          .map(u => String(u.specialistNumber))
+      );
+      if (used.size >= 900) return null;
+      let num;
+      do {
+        num = String(Math.floor(100 + Math.random() * 900));
+      } while (used.has(num));
+      return num;
+    }
+
+    // Подбор свободной служебной аватарки из 20 без повторений
+    function pickAvailableSpecialistAvatar() {
+      const usedAvatars = new Set(
+        state.users
+          .filter(u => u.role === "specialist" && u.specialistAvatarIndex)
+          .map(u => Number(u.specialistAvatarIndex))
+      );
+      for (let i = 1; i <= 20; i++) {
+        if (!usedAvatars.has(i)) return i;
+      }
+      return 1;
+    }
+
+    // Рендер аватарки обычного пользователя
+    function renderUserAvatar(user, sizeClass = "") {
+      if (!user) return `<div class="avatar ${sizeClass}">?</div>`;
+      if (user.avatarUrl) {
+        return `<div class="avatar ${sizeClass}"><img src="${escapeHTML(user.avatarUrl)}" alt="avatar" onerror="this.remove()" /></div>`;
+      }
+      const letter = (user.name || user.login || "?")[0].toUpperCase();
+      return `<div class="avatar ${sizeClass}">${escapeHTML(letter)}</div>`;
+    }
+
+    // Рендер служебной аватарки специалиста поддержки
+    function renderSpecialistAvatar(user, sizeClass = "") {
+      const idx = user?.specialistAvatarIndex || 1;
+      const num = user?.specialistNumber || "000";
+      return `<div class="avatar ${sizeClass}">${getSpecialistAvatarSVG(idx, num)}</div>`;
+    }
+
+    // AUTH LOGIC
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabReg").classList.toggle("active", mode === "register");
+      document.getElementById("nameGroup").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Войти в Pulse" : "Создать аккаунт";
+      document.getElementById("authError").textContent = "";
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const login = document.getElementById("authLogin").value.trim();
+      const password = document.getElementById("authPass").value;
+      const name = document.getElementById("authName").value.trim();
+      const errEl = document.getElementById("authError");
+
+      if (!login || !password) {
+        errEl.textContent = "Заполните логин и пароль";
         return;
       }
 
-      cur.balance -= p.price;
-      var sel = users.find(function(u) { return u.username === p.seller; });
-      if (sel) sel.balance += p.price;
-
-      saveState();
-      updateUI();
-
-      body.innerHTML = 
-        '<div style="text-align:center;padding:10px;">' +
-          '<div style="font-size:38px;margin-bottom:8px;">✅</div>' +
-          '<div style="font-size:17px;font-weight:800;color:#2ecc71;margin-bottom:8px;">Оплата прошла успешно!</div>' +
-          '<div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Данные товара от продавца:</div>' +
-          '<div style="background:#0e121b;border:1px solid #2ecc71;padding:12px;border-radius:10px;font-family:monospace;word-break:break-all;user-select:all;margin-bottom:14px;">' + p.secret + '</div>' +
-          '<button class="btn-submit-action" onclick="closeModal(\'buyModal\')">Закрыть</button>' +
-        '</div>';
-    };
-  };
-
-  // ВЫСТАВЛЕНИЕ ТОВАРА
-  document.getElementById('btnOpenCreateItem').addEventListener('click', function() {
-    var cur = getCurrentUser();
-    if (cur.isBlocked) return alert('Вы заблокированы Службой Безопасности за мошенничество!');
-    openModal('createItemModal');
-  });
-
-  document.getElementById('createItemForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    var cur = getCurrentUser();
-    var item = {
-      id: Date.now(),
-      category: document.getElementById('itemCategory').value,
-      title: document.getElementById('itemTitle').value.trim(),
-      price: parseInt(document.getElementById('itemPrice').value, 10),
-      img: document.getElementById('itemImg').value.trim() || PRESETS[0],
-      desc: document.getElementById('itemDesc').value.trim(),
-      secret: document.getElementById('itemSecret').value.trim(),
-      seller: cur.username
-    };
-
-    products.unshift(item);
-    saveState();
-    updateUI();
-    closeModal('createItemModal');
-    document.getElementById('createItemForm').reset();
-    alert('Товар опубликован в маркетплейсе!');
-  });
-
-  // ПОПОЛНЕНИЕ ЮMONEY
-  document.getElementById('userBalanceBtn').addEventListener('click', function() {
-    var cur = getCurrentUser();
-    document.getElementById('ymPaymentLabel').value = 'factura_' + cur.username + '_' + Date.now();
-    openModal('topupModal');
-  });
-
-  document.getElementById('btnConfirmPaidManual').addEventListener('click', function() {
-    var cur = getCurrentUser();
-    var amt = parseInt(document.getElementById('topupSumInput').value, 10);
-    if (!amt || amt <= 0) return alert('Укажите сумму');
-
-    cur.balance += amt;
-    saveState();
-    updateUI();
-    closeModal('topupModal');
-    alert('Баланс успешно пополнен на +' + amt + ' ₽ через ЮMoney (кошелёк 4100119652998051)!');
-  });
-
-  // РЕГИСТРАЦИЯ И ВХОД
-  window.openAuthModal = function(register) {
-    isRegisterMode = register;
-    document.getElementById('authModalTitle').textContent = register ? 'Регистрация в Factura Market' : 'Вход в аккаунт';
-    document.getElementById('emailGroup').style.display = register ? 'block' : 'none';
-    document.getElementById('authEmail').required = register;
-    document.getElementById('authSubmitBtn').textContent = register ? 'Зарегистрироваться' : 'Войти';
-    document.getElementById('authSwitchPrompt').textContent = register ? 'Уже зарегистрированы?' : 'Впервые на сайте?';
-    document.getElementById('authSwitchBtn').textContent = register ? 'Войти' : 'Создать аккаунт';
-    openModal('authModal');
-  };
-
-  document.getElementById('authSwitchBtn').addEventListener('click', function() {
-    openAuthModal(!isRegisterMode);
-  });
-
-  document.getElementById('authForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    var login = document.getElementById('authLogin').value.trim();
-    var pass = document.getElementById('authPass').value.trim();
-    var email = document.getElementById('authEmail').value.trim();
-
-    // ВХОД ВЛАДЕЛЬЦА SHVED
-    if (login.toLowerCase() === 'shved' && pass === 'shved2007') {
-      currentUsername = 'Shved';
-      saveState();
-      updateUI();
-      closeModal('authModal');
-      alert('Успешный вход: Владелец сайта и Служба Безопасности (Shved)!');
-      return;
-    }
-
-    if (isRegisterMode) {
-      var exist = users.find(function(u) { return u.username.toLowerCase() === login.toLowerCase(); });
-      if (exist) return alert('Пользователь с таким ником уже существует!');
-
-      var newUser = {
-        email: email,
-        username: login,
-        pass: pass,
-        role: 'user',
-        balance: 0, // СТРОГО 0 ₽
-        isFrozen: false,
-        isBlocked: false,
-        avatar: PRESETS[Math.floor(Math.random() * PRESETS.length)]
-      };
-      users.push(newUser);
-      currentUsername = newUser.username;
-      saveState();
-      updateUI();
-      closeModal('authModal');
-      alert('Регистрация успешна! Ваш баланс: 0 ₽.');
-    } else {
-      var u = users.find(function(x) { return x.username.toLowerCase() === login.toLowerCase(); });
-      if (!u || u.pass !== pass) return alert('Неверный логин или пароль!');
-      currentUsername = u.username;
-      saveState();
-      updateUI();
-      closeModal('authModal');
-      alert('С возвращением, ' + currentUsername + '!');
-    }
-  });
-
-  window.logout = function() {
-    closeModal('myProfileModal');
-    openAuthModal(false);
-  };
-
-  // МОЙ ПРОФИЛЬ И СМЕНА АВАТАРКИ
-  document.getElementById('navUserAvatar').addEventListener('click', function() {
-    var cur = getCurrentUser();
-    document.getElementById('myModalAvatar').src = cur.avatar;
-    document.getElementById('myModalName').textContent = cur.username;
-    document.getElementById('myModalBalance').textContent = cur.balance;
-
-    var grid = document.getElementById('avatarPresetGrid');
-    grid.innerHTML = '';
-    PRESETS.forEach(function(url) {
-      var img = document.createElement('img');
-      img.className = 'avatar-preset-item' + (cur.avatar === url ? ' selected' : '');
-      img.src = url;
-      img.onclick = function() {
-        cur.avatar = url;
+      if (authMode === "login") {
+        const user = state.users.find(
+          u => u.login.toLowerCase() === login.toLowerCase() && u.password === password
+        );
+        if (!user) {
+          errEl.textContent = "Неверный логин или пароль";
+          return;
+        }
+        state.currentUserId = user.id;
         saveState();
-        updateUI();
-        document.getElementById('myModalAvatar').src = url;
-        document.querySelectorAll('.avatar-preset-item').forEach(function(el) { el.classList.remove('selected'); });
-        img.classList.add('selected');
-      };
-      grid.appendChild(img);
-    });
-
-    openModal('myProfileModal');
-  });
-
-  document.getElementById('btnSaveCustomAvatar').addEventListener('click', function() {
-    var url = document.getElementById('customAvatarInput').value.trim();
-    if (!url) return;
-    var cur = getCurrentUser();
-    cur.avatar = url;
-    saveState();
-    updateUI();
-    document.getElementById('myModalAvatar').src = url;
-    alert('Аватарка обновлена!');
-  });
-
-  document.getElementById('fileAvatarInput').addEventListener('change', function(e) {
-    var file = e.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function(evt) {
-      var cur = getCurrentUser();
-      cur.avatar = evt.target.result;
-      saveState();
-      updateUI();
-      document.getElementById('myModalAvatar').src = cur.avatar;
-      alert('Аватарка успешно загружена!');
-    };
-    reader.readAsDataURL(file);
-  });
-
-  // ТИКЕТЫ В СЛУЖБУ БЕЗОПАСНОСТИ
-  document.getElementById('btnOpenTicketsModal').addEventListener('click', function() {
-    renderUserTickets();
-    openModal('ticketsModal');
-  });
-
-  document.getElementById('createTicketForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    var cur = getCurrentUser();
-    var t = {
-      id: Date.now(),
-      author: cur.username,
-      subject: document.getElementById('ticketSubject').value,
-      suspect: document.getElementById('ticketSuspect').value.trim() || '—',
-      message: document.getElementById('ticketMessage').value.trim(),
-      status: 'Открыт (На рассмотрении СБ)',
-      reply: '',
-      time: new Date().toLocaleString()
-    };
-    tickets.unshift(t);
-    saveState();
-    renderUserTickets();
-    renderSecurityPanel();
-    document.getElementById('createTicketForm').reset();
-    alert('Тикет отправлен в Службу Безопасности!');
-  });
-
-  function renderUserTickets() {
-    var cur = getCurrentUser();
-    var box = document.getElementById('userTicketsList');
-    if (!box) return;
-    box.innerHTML = '';
-
-    var myT = tickets.filter(function(t) { return t.author === cur.username; });
-    if (!myT.length) {
-      box.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">У вас пока нет созданных тикетов.</div>';
-      return;
-    }
-
-    myT.forEach(function(t) {
-      var d = document.createElement('div');
-      d.className = 'ticket-card';
-      d.innerHTML = 
-        '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">' +
-          '<b>' + t.subject + '</b>' +
-          '<span class="ticket-status open">' + t.status + '</span>' +
-        '</div>' +
-        '<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Подозреваемый: ' + t.suspect + ' | ' + t.time + '</div>' +
-        '<div style="font-size:13px;background:rgba(0,0,0,0.25);padding:8px;border-radius:8px;">' + t.message + '</div>' +
-        (t.reply ? '<div style="margin-top:6px;font-size:12px;color:#2ecc71;"><b>Ответ СБ:</b> ' + t.reply + '</div>' : '');
-      box.appendChild(d);
-    });
-  }
-
-  // ПРОФИЛЬ ПРОДАВЦА И ОТЗЫВЫ
-  window.openUserProfile = function(username) {
-    selectedProfileTarget = username;
-    var user = users.find(function(u) { return u.username === username; }) || { username: username, avatar: PRESETS[0] };
-
-    document.getElementById('sellerProfileName').textContent = user.username;
-    document.getElementById('sellerProfileAvatar').src = user.avatar;
-
-    renderReviews(username);
-    openModal('userProfileModal');
-  };
-
-  function renderReviews(username) {
-    var box = document.getElementById('sellerReviewsList');
-    box.innerHTML = '';
-
-    var userRev = reviews.filter(function(r) { return r.target === username; });
-    document.getElementById('sellerProfileStats').textContent = 'Отзывов: ' + userRev.length;
-
-    if (!userRev.length) {
-      box.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Об этом пользователе ещё нет отзывов.</div>';
-      return;
-    }
-
-    userRev.forEach(function(r) {
-      var card = document.createElement('div');
-      card.className = 'review-card';
-      card.innerHTML = 
-        '<div class="review-header">' +
-          '<b>' + r.author + '</b>' +
-          '<span class="review-stars">' + '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) + '</span>' +
-        '</div>' +
-        '<div style="font-size:13px;">' + r.text + '</div>' +
-        '<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">' + r.time + '</div>';
-      box.appendChild(card);
-    });
-  }
-
-  document.getElementById('addReviewForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    var cur = getCurrentUser();
-    if (!selectedProfileTarget) return;
-
-    var r = {
-      id: Date.now(),
-      target: selectedProfileTarget,
-      author: cur.username,
-      rating: parseInt(document.getElementById('reviewRating').value, 10),
-      text: document.getElementById('reviewText').value.trim(),
-      time: new Date().toLocaleDateString()
-    };
-
-    reviews.unshift(r);
-    saveState();
-    renderReviews(selectedProfileTarget);
-    document.getElementById('reviewText').value = '';
-    alert('Отзыв успешно добавлен!');
-  });
-
-  // ПАНЕЛЬ СЛУЖБЫ БЕЗОПАСНОСТИ (SHVED)
-  document.getElementById('btnOpenSecurityPanel').addEventListener('click', function() {
-    renderSecurityPanel();
-    openModal('securityPanelModal');
-  });
-
-  function renderSecurityPanel() {
-    var cur = getCurrentUser();
-    if (cur.role !== 'owner' && cur.username !== 'Shved') return;
-
-    // Тикеты
-    var tBox = document.getElementById('allTicketsSecurityList');
-    if (tBox) {
-      tBox.innerHTML = '';
-      if (!tickets.length) {
-        tBox.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Нет активных тикетов.</div>';
+        initApp();
       } else {
-        tickets.forEach(function(t, idx) {
-          var card = document.createElement('div');
-          card.className = 'ticket-card';
-          card.innerHTML = 
-            '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">' +
-              '<b>' + t.subject + ' (от ' + t.author + ')</b>' +
-              '<span class="ticket-status open">' + t.status + '</span>' +
-            '</div>' +
-            '<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Жалоба на: <b>' + t.suspect + '</b> | ' + t.time + '</div>' +
-            '<div style="font-size:13px;background:rgba(0,0,0,0.25);padding:8px;border-radius:8px;margin-bottom:8px;">' + t.message + '</div>' +
-            '<div style="display:flex;gap:8px;">' +
-              '<button class="btn-sec-act freeze" onclick="secFreezeUser(\'' + t.suspect + '\', true)">❄️ Заморозить ' + t.suspect + '</button>' +
-              '<button class="btn-sec-act ban" onclick="secBlockUser(\'' + t.suspect + '\', true)">⛔ Забанить за скам ' + t.suspect + '</button>' +
-              '<button class="btn-sec-act unfreeze" onclick="resolveTicket(' + idx + ')">✓ Закрыть тикет</button>' +
-            '</div>';
-          tBox.appendChild(card);
-        });
+        if (!name) {
+          errEl.textContent = "Укажите ваше имя";
+          return;
+        }
+        if (login.length < 3) {
+          errEl.textContent = "Логин должен быть не короче 3 символов";
+          return;
+        }
+        const exists = state.users.some(u => u.login.toLowerCase() === login.toLowerCase());
+        if (exists) {
+          errEl.textContent = "Этот логин уже занят";
+          return;
+        }
+        const newUser = {
+          id: "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          login,
+          password,
+          name,
+          role: "user",
+          verified: false,
+          avatarUrl: "",
+          specialistNumber: null,
+          specialistAvatarIndex: null,
+          createdAt: Date.now()
+        };
+        state.users.push(newUser);
+        state.currentUserId = newUser.id;
+        saveState();
+        initApp();
       }
     }
 
-    // Пользователи
-    var uBox = document.getElementById('securityUsersList');
-    if (uBox) {
-      uBox.innerHTML = '';
-      users.forEach(function(u) {
-        var row = document.createElement('div');
-        row.className = 'sec-user-row';
-        row.innerHTML = 
-          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<div>' +
-              '<b>' + u.username + '</b> ' + (u.role === 'owner' ? '<span class="owner-badge">ВЛАДЕЛЕЦ</span>' : '') +
-              '<div style="font-size:12px;color:var(--text-muted);">' + u.email + ' | Баланс: ' + u.balance + ' ₽</div>' +
-            '</div>' +
-            '<div>' +
-              (u.isBlocked ? '<span style="color:var(--danger);font-weight:800;">[БАН ЗА МОШЕННИЧЕСТВО]</span> ' : '') +
-              (u.isFrozen ? '<span style="color:var(--warning);font-weight:800;">[КОШЕЛЕК ЗАМОРОЖЕН]</span>' : '') +
-            '</div>' +
-          '</div>' +
-          '<div class="sec-btn-group">' +
-            (!u.isFrozen 
-              ? '<button class="btn-sec-act freeze" onclick="secFreezeUser(\'' + u.username + '\', true)">❄️ Заморозить баланс</button>' 
-              : '<button class="btn-sec-act unfreeze" onclick="secFreezeUser(\'' + u.username + '\', false)">☀️ Разморозить баланс</button>') +
-            (!u.isBlocked 
-              ? '<button class="btn-sec-act ban" onclick="secBlockUser(\'' + u.username + '\', true)">⛔ Блокировать за мошенничество</button>' 
-              : '<button class="btn-sec-act unban" onclick="secBlockUser(\'' + u.username + '\', false)">Разблокировать</button>') +
-          '</div>';
-        uBox.appendChild(row);
-      });
+    function logout() {
+      state.currentUserId = null;
+      activeTarget = null;
+      saveState();
+      document.getElementById("app").style.display = "none";
+      document.getElementById("authScreen").style.display = "flex";
+      document.getElementById("authPass").value = "";
     }
-  }
 
-  window.resolveTicket = function(idx) {
-    var reply = prompt('Введите ответ пользователю от Службы Безопасности:');
-    if (!reply) return;
-    tickets[idx].status = 'Решён СБ';
-    tickets[idx].reply = reply;
-    saveState();
-    renderSecurityPanel();
-    alert('Тикет решён, ответ записан!');
-  };
+    // INIT APP
+    function initApp() {
+      const me = getCurrentUser();
+      if (!me) {
+        document.getElementById("authScreen").style.display = "flex";
+        document.getElementById("app").style.display = "none";
+        return;
+      }
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("app").style.display = "flex";
 
-  window.secFreezeUser = function(username, freeze) {
-    var cur = getCurrentUser();
-    if (cur.role !== 'owner' && cur.username !== 'Shved') return alert('Отказано в доступе!');
-    var target = users.find(function(u) { return u.username.toLowerCase() === username.toLowerCase(); });
-    if (!target) return alert('Пользователь не найден: ' + username);
+      document.getElementById("sidebarBrand").innerHTML = `${getPulseLogoSVG(30)}<span>Pulse</span>`;
+      document.getElementById("emptyLogo").innerHTML = getPulseLogoSVG(56);
 
-    target.isFrozen = freeze;
-    saveState();
-    updateUI();
-    alert('Служба Безопасности: Баланс пользователя ' + username + (freeze ? ' ЗАМОРОЖЕН!' : ' разморожен.'));
-  };
+      renderSidebar();
+      renderActiveChat();
+    }
 
-  window.secBlockUser = function(username, block) {
-    var cur = getCurrentUser();
-    if (cur.role !== 'owner' && cur.username !== 'Shved') return alert('Отказано в доступе!');
-    var target = users.find(function(u) { return u.username.toLowerCase() === username.toLowerCase(); });
-    if (!target) return alert('Пользователь не найден: ' + username);
+    function setSidebarMode(mode) {
+      sidebarMode = mode;
+      document.getElementById("pillChats").classList.toggle("active", mode === "chats");
+      document.getElementById("pillUsers").classList.toggle("active", mode === "users");
+      document.getElementById("pillSupport").classList.toggle("active", mode === "support");
+      renderSidebar();
+    }
 
-    target.isBlocked = block;
-    if (block) target.isFrozen = true;
-    saveState();
-    updateUI();
-    alert('Служба Безопасности: Пользователь ' + username + (block ? ' ЗАБЛОКИРОВАН ЗА МОШЕННИЧЕСТВО!' : ' разблокирован.'));
-  };
+    function renderSidebar() {
+      const me = getCurrentUser();
+      if (!me) return;
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const listEl = document.getElementById("chatList");
+      const isStaff = me.role === "owner" || me.role === "specialist";
 
-  updateUI();
+      // Обновляем счётчик обращений в поддержку для персонала
+      const badgeEl = document.getElementById("supportUnreadBadge");
+      if (isStaff && state.supportTickets.length > 0) {
+        badgeEl.style.display = "inline-block";
+        badgeEl.textContent = state.supportTickets.length;
+      } else {
+        badgeEl.style.display = "none";
+      }
 
-})();
-</script>
+      let html = "";
+
+      if (sidebarMode === "support") {
+        if (!isStaff) {
+          // Обычный пользователь видит вход в чат с поддержкой
+          const myTicket = state.supportTickets.find(t => t.userId === me.id);
+          const lastMsg = myTicket?.messages[myTicket.messages.length - 1];
+          const isActive = activeTarget?.type === "support_user";
+          html += `
+            <div class="chat-item ${isActive ? "active" : ""}" onclick="openUserSupportChat()">
+              <div class="avatar">${getSpecialistAvatarSVG(1, "SUP")}</div>
+              <div class="chat-info">
+                <div class="chat-top">
+                  <div class="chat-name">Поддержка Pulse ${getVerifiedBadgeSVG(15)}</div>
+                  <div class="chat-time">${lastMsg ? formatTime(lastMsg.ts) : ""}</div>
+                </div>
+                <div class="chat-preview">${lastMsg ? escapeHTML(lastMsg.text) : "Напишите нам, если нужна помощь"}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          // Владелец и Специалисты видят все обращения пользователей с их аватаркой и именем
+          const tickets = state.supportTickets
+            .slice()
+            .sort((a, b) => {
+              const ta = a.messages[a.messages.length - 1]?.ts || 0;
+              const tb = b.messages[b.messages.length - 1]?.ts || 0;
+              return tb - ta;
+            });
+
+          if (tickets.length === 0) {
+            html = `<div style="padding:28px 16px; text-align:center; color:var(--text-secondary); font-size:13.5px;">Обращений в поддержку пока нет</div>`;
+          } else {
+            tickets.forEach(t => {
+              const author = getUserById(t.userId);
+              if (!author) return;
+              if (query && !author.name.toLowerCase().includes(query) && !author.login.toLowerCase().includes(query)) return;
+              const lastMsg = t.messages[t.messages.length - 1];
+              const isActive = activeTarget?.type === "support_ticket" && activeTarget.ticketUserId === author.id;
+
+              html += `
+                <div class="chat-item ${isActive ? "active" : ""}" onclick="openTicketChat('${author.id}')">
+                  ${renderUserAvatar(author)}
+                  <div class="chat-info">
+                    <div class="chat-top">
+                      <div class="chat-name">
+                        <span>${escapeHTML(author.name)}</span>
+                        ${author.verified ? getVerifiedBadgeSVG(15) : ""}
+                      </div>
+                      <div class="chat-time">${lastMsg ? formatTime(lastMsg.ts) : ""}</div>
+                    </div>
+                    <div class="chat-preview">${lastMsg ? escapeHTML(lastMsg.text) : "Новое обращение"}</div>
+                  </div>
+                </div>
+              `;
+            });
+          }
+        }
+      } else if (sidebarMode === "users") {
+        const others = state.users.filter(u => u.id !== me.id);
+        const filtered = others.filter(u =>
+          !query || u.name.toLowerCase().includes(query) || u.login.toLowerCase().includes(query)
+        );
+
+        if (filtered.length === 0) {
+          html = `<div style="padding:28px 16px; text-align:center; color:var(--text-secondary); font-size:13.5px;">Других зарегистрированных пользователей пока нет</div>`;
+        } else {
+          filtered.forEach(u => {
+            const isActive = activeTarget?.type === "dm" && activeTarget.userId === u.id;
+            html += `
+              <div class="chat-item ${isActive ? "active" : ""}" onclick="openDirectChat('${u.id}')">
+                ${renderUserAvatar(u)}
+                <div class="chat-info">
+                  <div class="chat-top">
+                    <div class="chat-name">
+                      <span>${escapeHTML(u.name)}</span>
+                      ${u.verified ? getVerifiedBadgeSVG(15) : ""}
+                      ${u.role === "owner" ? `<span class="role-tag role-owner">Владелец</span>` : ""}
+                      ${u.role === "specialist" ? `<span class="role-tag role-spec">Спец #${u.specialistNumber}</span>` : ""}
+                    </div>
+                  </div>
+                  <div class="chat-preview">@${escapeHTML(u.login)}</div>
+                </div>
+              </div>
+            `;
+          });
+        }
+      } else {
+        // Вкладка "Чаты": закреплённая поддержка + личные диалоги
+        if (!isStaff) {
+          const myTicket = state.supportTickets.find(t => t.userId === me.id);
+          const lastMsg = myTicket?.messages[myTicket.messages.length - 1];
+          const isActive = activeTarget?.type === "support_user";
+          html += `
+            <div class="chat-item ${isActive ? "active" : ""}" onclick="openUserSupportChat()">
+              <div class="avatar">${getSpecialistAvatarSVG(1, "SUP")}</div>
+              <div class="chat-info">
+                <div class="chat-top">
+                  <div class="chat-name">Поддержка Pulse ${getVerifiedBadgeSVG(15)}</div>
+                  <div class="chat-time">${lastMsg ? formatTime(lastMsg.ts) : ""}</div>
+                </div>
+                <div class="chat-preview">${lastMsg ? escapeHTML(lastMsg.text) : "Задать вопрос службе поддержки"}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Собираем собеседников из переписок
+        const partnerIds = new Set();
+        state.directMessages.forEach(m => {
+          if (m.fromId === me.id) partnerIds.add(m.toId);
+          if (m.toId === me.id) partnerIds.add(m.fromId);
+        });
+
+        const partners = Array.from(partnerIds)
+          .map(id => getUserById(id))
+          .filter(Boolean)
+          .filter(u => !query || u.name.toLowerCase().includes(query) || u.login.toLowerCase().includes(query));
+
+        partners.forEach(u => {
+          const dialog = state.directMessages.filter(
+            m => (m.fromId === me.id && m.toId === u.id) || (m.fromId === u.id && m.toId === me.id)
+          );
+          const lastMsg = dialog[dialog.length - 1];
+          const isActive = activeTarget?.type === "dm" && activeTarget.userId === u.id;
+
+          html += `
+            <div class="chat-item ${isActive ? "active" : ""}" onclick="openDirectChat('${u.id}')">
+              ${renderUserAvatar(u)}
+              <div class="chat-info">
+                <div class="chat-top">
+                  <div class="chat-name">
+                    <span>${escapeHTML(u.name)}</span>
+                    ${u.verified ? getVerifiedBadgeSVG(15) : ""}
+                    ${u.role === "owner" ? `<span class="role-tag role-owner">Владелец</span>` : ""}
+                    ${u.role === "specialist" ? `<span class="role-tag role-spec">Спец #${u.specialistNumber}</span>` : ""}
+                  </div>
+                  <div class="chat-time">${lastMsg ? formatTime(lastMsg.ts) : ""}</div>
+                </div>
+                <div class="chat-preview">${lastMsg ? escapeHTML(lastMsg.text) : ""}</div>
+              </div>
+            </div>
+          `;
+        });
+
+        if (partners.length === 0 && isStaff) {
+          html += `<div style="padding:28px 16px; text-align:center; color:var(--text-secondary); font-size:13.5px;">Личных диалогов пока нет. Перейдите во вкладку «Люди» или «Поддержка».</div>`;
+        }
+      }
+
+      listEl.innerHTML = html;
+    }
+
+    // OPEN CHATS
+    function openDirectChat(userId) {
+      activeTarget = { type: "dm", userId };
+      document.getElementById("app").classList.add("chat-open");
+      renderSidebar();
+      renderActiveChat();
+    }
+
+    function openUserSupportChat() {
+      activeTarget = { type: "support_user" };
+      document.getElementById("app").classList.add("chat-open");
+      renderSidebar();
+      renderActiveChat();
+    }
+
+    function openTicketChat(ticketUserId) {
+      activeTarget = { type: "support_ticket", ticketUserId };
+      document.getElementById("app").classList.add("chat-open");
+      renderSidebar();
+      renderActiveChat();
+    }
+
+    function closeMobileChat() {
+      document.getElementById("app").classList.remove("chat-open");
+    }
+
+    function renderActiveChat() {
+      const me = getCurrentUser();
+      const emptyEl = document.getElementById("emptyChatState");
+      const viewEl = document.getElementById("activeChatView");
+
+      if (!me || !activeTarget) {
+        emptyEl.style.display = "block";
+        viewEl.style.display = "none";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      viewEl.style.display = "flex";
+
+      const headerAvatar = document.getElementById("chatHeaderAvatar");
+      const headerName = document.getElementById("chatHeaderName");
+      const headerSub = document.getElementById("chatHeaderSub");
+      const headerActions = document.getElementById("chatHeaderActions");
+      const msgArea = document.getElementById("messagesArea");
+
+      if (activeTarget.type === "dm") {
+        const target = getUserById(activeTarget.userId);
+        if (!target) return;
+        headerAvatar.outerHTML = renderUserAvatar(target, "avatar-sm").replace('<div class="avatar', '<div id="chatHeaderAvatar" class="avatar');
+        headerName.innerHTML = `
+          <span>${escapeHTML(target.name)}</span>
+          ${target.verified ? getVerifiedBadgeSVG(16) : ""}
+          ${target.role === "owner" ? `<span class="role-tag role-owner">Владелец</span>` : ""}
+          ${target.role === "specialist" ? `<span class="role-tag role-spec">Специалист #${target.specialistNumber}</span>` : ""}
+        `;
+        headerSub.textContent = `@${target.login}`;
+        headerActions.innerHTML = `<button class="btn btn-secondary btn-sm" onclick="openUserProfile('${target.id}')">Профиль</button>`;
+
+        const msgs = state.directMessages.filter(
+          m => (m.fromId === me.id && m.toId === target.id) || (m.fromId === target.id && m.toId === me.id)
+        );
+
+        if (msgs.length === 0) {
+          msgArea.innerHTML = `<div class="empty-state">Начните диалог с пользователем <b>${escapeHTML(target.name)}</b></div>`;
+        } else {
+          msgArea.innerHTML = msgs.map(m => {
+            const isOut = m.fromId === me.id;
+            return `
+              <div class="msg-row ${isOut ? "out" : "in"}">
+                <div class="msg-bubble">
+                  <div>${escapeHTML(m.text)}</div>
+                  <div class="msg-meta">${formatTime(m.ts)}</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      } else if (activeTarget.type === "support_user") {
+        // Чат пользователя с Поддержкой
+        headerAvatar.outerHTML = `<div id="chatHeaderAvatar" class="avatar avatar-sm">${getSpecialistAvatarSVG(1, "SUP")}</div>`;
+        headerName.innerHTML = `<span>Служба поддержки Pulse</span> ${getVerifiedBadgeSVG(16)}`;
+        headerSub.textContent = "Официальный канал помощи";
+        headerActions.innerHTML = "";
+
+        const ticket = state.supportTickets.find(t => t.userId === me.id);
+        let html = `
+          <div class="support-header-card">
+            ${renderUserAvatar(me, "avatar-sm")}
+            <div>
+              <div style="font-weight:600; font-size:13.5px;">Вы обращаетесь как ${escapeHTML(me.name)}</div>
+              <div style="font-size:12px; color:var(--text-secondary);">Ваше имя и аватарка видны специалисту поддержки</div>
+            </div>
+          </div>
+        `;
+
+        if (!ticket || ticket.messages.length === 0) {
+          html += `<div class="empty-state">Опишите ваш вопрос ниже — свободный специалист поддержки ответит вам в этом чате.</div>`;
+        } else {
+          html += ticket.messages.map(m => {
+            const isOut = m.senderType === "user";
+            if (isOut) {
+              return `
+                <div class="msg-row out">
+                  ${renderUserAvatar(me, "avatar-sm")}
+                  <div class="msg-bubble">
+                    <div class="msg-sender" style="color:#93c5fd;">${escapeHTML(me.name)}</div>
+                    <div>${escapeHTML(m.text)}</div>
+                    <div class="msg-meta">${formatTime(m.ts)}</div>
+                  </div>
+                </div>
+              `;
+            } else {
+              const staff = getUserById(m.staffUserId);
+              const isSpec = staff && staff.role === "specialist";
+              const staffAvatar = isSpec
+                ? renderSpecialistAvatar(staff, "avatar-sm")
+                : `<div class="avatar avatar-sm">${getSpecialistAvatarSVG(1, "ADM")}</div>`;
+              const staffTitle = isSpec
+                ? `Агент поддержки #${staff.specialistNumber}`
+                : `Администратор поддержки`;
+              return `
+                <div class="msg-row in">
+                  ${staffAvatar}
+                  <div class="msg-bubble">
+                    <div class="msg-sender">${staffTitle} ${getVerifiedBadgeSVG(14)}</div>
+                    <div>${escapeHTML(m.text)}</div>
+                    <div class="msg-meta">${formatTime(m.ts)}</div>
+                  </div>
+                </div>
+              `;
+            }
+          }).join("");
+        }
+        msgArea.innerHTML = html;
+      } else if (activeTarget.type === "support_ticket") {
+        // Просмотр тикета специалистом или владельцем
+        const author = getUserById(activeTarget.ticketUserId);
+        if (!author) return;
+        headerAvatar.outerHTML = renderUserAvatar(author, "avatar-sm").replace('<div class="avatar', '<div id="chatHeaderAvatar" class="avatar');
+        headerName.innerHTML = `
+          <span>Тикет: ${escapeHTML(author.name)}</span>
+          ${author.verified ? getVerifiedBadgeSVG(16) : ""}
+        `;
+        headerSub.textContent = `Обращение в поддержку от @${author.login}`;
+        headerActions.innerHTML = `<button class="btn btn-secondary btn-sm" onclick="openUserProfile('${author.id}')">Профиль</button>`;
+
+        const ticket = state.supportTickets.find(t => t.userId === author.id);
+        let html = `
+          <div class="support-header-card">
+            ${renderUserAvatar(author, "avatar-sm")}
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:14px;">Пользователь: ${escapeHTML(author.name)} (@${escapeHTML(author.login)})</div>
+              <div style="font-size:12px; color:var(--text-secondary);">
+                ${me.role === "specialist"
+                  ? `Вы отвечаете как Агент поддержки #${me.specialistNumber} (со служебной аватаркой)`
+                  : `Вы отвечаете от лица Администрации поддержки`}
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (ticket) {
+          html += ticket.messages.map(m => {
+            const isUserMsg = m.senderType === "user";
+            if (isUserMsg) {
+              return `
+                <div class="msg-row in">
+                  ${renderUserAvatar(author, "avatar-sm")}
+                  <div class="msg-bubble">
+                    <div class="msg-sender">${escapeHTML(author.name)} ${author.verified ? getVerifiedBadgeSVG(14) : ""}</div>
+                    <div>${escapeHTML(m.text)}</div>
+                    <div class="msg-meta">${formatTime(m.ts)}</div>
+                  </div>
+                </div>
+              `;
+            } else {
+              const staff = getUserById(m.staffUserId);
+              const isSpec = staff && staff.role === "specialist";
+              const staffAvatar = isSpec
+                ? renderSpecialistAvatar(staff, "avatar-sm")
+                : `<div class="avatar avatar-sm">${getSpecialistAvatarSVG(1, "ADM")}</div>`;
+              const staffTitle = isSpec
+                ? `Агент поддержки #${staff.specialistNumber}`
+                : `Администратор поддержки`;
+              return `
+                <div class="msg-row out">
+                  ${staffAvatar}
+                  <div class="msg-bubble">
+                    <div class="msg-sender" style="color:#93c5fd;">${staffTitle}</div>
+                    <div>${escapeHTML(m.text)}</div>
+                    <div class="msg-meta">${formatTime(m.ts)}</div>
+                  </div>
+                </div>
+              `;
+            }
+          }).join("");
+        }
+        msgArea.innerHTML = html;
+      }
+
+      msgArea.scrollTop = msgArea.scrollHeight;
+    }
+
+    function sendMessage(e) {
+      e.preventDefault();
+      const me = getCurrentUser();
+      const input = document.getElementById("messageInput");
+      const text = input.value.trim();
+      if (!me || !activeTarget || !text) return;
+
+      if (activeTarget.type === "dm") {
+        state.directMessages.push({
+          id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          fromId: me.id,
+          toId: activeTarget.userId,
+          text,
+          ts: Date.now()
+        });
+      } else if (activeTarget.type === "support_user") {
+        let ticket = state.supportTickets.find(t => t.userId === me.id);
+        if (!ticket) {
+          ticket = { id: "t_" + me.id, userId: me.id, messages: [] };
+          state.supportTickets.push(ticket);
+        }
+        ticket.messages.push({
+          id: "sm_" + Date.now(),
+          senderType: "user",
+          staffUserId: null,
+          text,
+          ts: Date.now()
+        });
+      } else if (activeTarget.type === "support_ticket") {
+        const ticket = state.supportTickets.find(t => t.userId === activeTarget.ticketUserId);
+        if (ticket) {
+          ticket.messages.push({
+            id: "sm_" + Date.now(),
+            senderType: "staff",
+            staffUserId: me.id,
+            text,
+            ts: Date.now()
+          });
+        }
+      }
+
+      input.value = "";
+      saveState();
+      renderSidebar();
+      renderActiveChat();
+    }
+
+    // PROFILES & OWNER MANAGEMENT
+    function openActiveTargetProfile() {
+      if (!activeTarget) return;
+      if (activeTarget.type === "dm") openUserProfile(activeTarget.userId);
+      if (activeTarget.type === "support_ticket") openUserProfile(activeTarget.ticketUserId);
+    }
+
+    function openMyProfile() {
+      const me = getCurrentUser();
+      if (me) openUserProfile(me.id);
+    }
+
+    function openUserProfile(userId) {
+      const me = getCurrentUser();
+      const user = getUserById(userId);
+      if (!me || !user) return;
+
+      const isMe = me.id === user.id;
+      const isOwner = me.role === "owner";
+
+      document.getElementById("profileModalTitle").textContent = isMe ? "Мой профиль" : "Профиль пользователя";
+
+      let roleBadge = "";
+      if (user.role === "owner") {
+        roleBadge = `<span class="role-tag role-owner">Владелец платформы</span>`;
+      } else if (user.role === "specialist") {
+        roleBadge = `<span class="role-tag role-spec">Специалист поддержки #${user.specialistNumber}</span>`;
+      }
+
+      // Если пользователь — специалист, показываем также его внутреннюю служебную аватарку агента
+      let specialistCardHTML = "";
+      if (user.role === "specialist") {
+        specialistCardHTML = `
+          <div class="info-box" style="border:1px solid rgba(51,144,236,0.35);">
+            <div style="font-weight:700; font-size:13px; color:#64b5f6; margin-bottom:10px;">
+              Служебный профиль агента поддержки
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              ${renderSpecialistAvatar(user, "avatar")}
+              <div>
+                <div style="font-weight:700; font-size:14px;">Агент поддержки #${user.specialistNumber}</div>
+                <div style="font-size:12px; color:var(--text-secondary);">Уникальный трёхзначный код • Внутренняя аватарка №${user.specialistAvatarIndex}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Настройки своего профиля (имя и ссылка на аватар)
+      let selfEditHTML = "";
+      if (isMe) {
+        selfEditHTML = `
+          <div class="info-box">
+            <div style="font-weight:700; font-size:13px; margin-bottom:10px;">Настройки аккаунта</div>
+            <div class="form-group">
+              <label>Отображаемое имя</label>
+              <input type="text" id="editMyName" class="input" value="${escapeHTML(user.name)}" />
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label>Ссылка на аватарку (URL картинки)</label>
+              <input type="text" id="editMyAvatar" class="input" placeholder="https://..." value="${escapeHTML(user.avatarUrl || "")}" />
+            </div>
+            <button class="btn btn-sm" onclick="saveMyProfile()">Сохранить изменения</button>
+          </div>
+        `;
+      }
+
+      // Панель управления Владельца в профиле любого пользователя
+      let ownerControlsHTML = "";
+      if (isOwner && !isMe) {
+        const usedAvatars = new Set(
+          state.users
+            .filter(u => u.role === "specialist" && u.id !== user.id && u.specialistAvatarIndex)
+            .map(u => Number(u.specialistAvatarIndex))
+        );
+
+        let avatarPickerHTML = "";
+        if (user.role === "specialist") {
+          let items = "";
+          for (let i = 1; i <= 20; i++) {
+            const isTaken = usedAvatars.has(i);
+            const isSelected = Number(user.specialistAvatarIndex) === i;
+            items += `
+              <div class="agent-pick ${isSelected ? "selected" : ""} ${isTaken ? "taken" : ""}"
+                   title="${isTaken ? "Занято другим специалистом" : "Служебная аватарка №" + i}"
+                   onclick="${isTaken ? "" : `changeSpecialistAvatar('${user.id}', ${i})`}">
+                ${getSpecialistAvatarSVG(i, user.specialistNumber)}
+              </div>
+            `;
+          }
+          avatarPickerHTML = `
+            <div style="margin-top:12px;">
+              <div style="font-size:12px; color:var(--text-secondary); margin-bottom:6px;">
+                Выбор внутренней аватарки агента (20 уникальных вариантов, занятые заблокированы):
+              </div>
+              <div class="agent-grid">${items}</div>
+            </div>
+          `;
+        }
+
+        ownerControlsHTML = `
+          <div class="info-box" style="border:1px solid rgba(255,179,0,0.35);">
+            <div style="font-weight:700; font-size:13px; color:#ffd54f; margin-bottom:10px;">
+              Управление Владельца
+            </div>
+            <div class="stack">
+              <button class="btn ${user.verified ? "btn-danger" : "btn-secondary"} btn-sm" onclick="toggleVerification('${user.id}')">
+                ${getVerifiedBadgeSVG(16)}
+                <span>${user.verified ? "Снять синюю галочку верификации" : "Выдать синюю галочку верификации"}</span>
+              </button>
+
+              ${user.role !== "specialist"
+                ? `<button class="btn btn-success btn-sm" onclick="assignSpecialistRole('${user.id}')">
+                     🎧 Назначить на роль Специалиста (выдать 3-значный № и аватар агента)
+                   </button>`
+                : `<button class="btn btn-danger btn-sm" onclick="revokeSpecialistRole('${user.id}')">
+                     Снять роль Специалиста (освободить №${user.specialistNumber} и аватар)
+                   </button>`
+              }
+            </div>
+            ${avatarPickerHTML}
+          </div>
+        `;
+      }
+
+      document.getElementById("profileModalBody").innerHTML = `
+        <div class="profile-hero">
+          ${renderUserAvatar(user, "avatar-lg")}
+          <div class="profile-name">
+            <span>${escapeHTML(user.name)}</span>
+            ${user.verified ? getVerifiedBadgeSVG(20) : ""}
+          </div>
+          <div class="profile-login">@${escapeHTML(user.login)}</div>
+          <div style="margin-top:8px;">${roleBadge}</div>
+        </div>
+
+        ${specialistCardHTML}
+        ${selfEditHTML}
+        ${ownerControlsHTML}
+
+        ${!isMe ? `
+          <button class="btn" onclick="closeModal('profileModal'); openDirectChat('${user.id}')">
+            Написать личное сообщение
+          </button>
+        ` : ""}
+      `;
+
+      document.getElementById("profileModal").classList.add("open");
+    }
+
+    function saveMyProfile() {
+      const me = getCurrentUser();
+      if (!me) return;
+      const newName = document.getElementById("editMyName").value.trim();
+      const newAvatar = document.getElementById("editMyAvatar").value.trim();
+      if (newName) me.name = newName;
+      me.avatarUrl = newAvatar;
+      saveState();
+      renderSidebar();
+      renderActiveChat();
+      openUserProfile(me.id);
+    }
+
+    function toggleVerification(userId) {
+      const me = getCurrentUser();
+      if (!me || me.role !== "owner") return;
+      const target = getUserById(userId);
+      if (!target) return;
+      target.verified = !target.verified;
+      saveState();
+      renderSidebar();
+      renderActiveChat();
+      openUserProfile(userId);
+    }
+
+    function assignSpecialistRole(userId) {
+      const me = getCurrentUser();
+      if (!me || me.role !== "owner") return;
+      const target = getUserById(userId);
+      if (!target || target.role === "owner") return;
+
+      const uniqueNum = generateUniqueSpecialistNumber();
+      if (!uniqueNum) {
+        alert("Все 900 трёхзначных номеров заняты!");
+        return;
+      }
+
+      const avatarIdx = pickAvailableSpecialistAvatar();
+      target.role = "specialist";
+      target.specialistNumber = uniqueNum;
+      target.specialistAvatarIndex = avatarIdx;
+
+      saveState();
+      renderSidebar();
+      renderActiveChat();
+      openUserProfile(userId);
+    }
+
+    function revokeSpecialistRole(userId) {
+      const me = getCurrentUser();
+      if (!me || me.role !== "owner") return;
+      const target = getUserById(userId);
+      if (!target || target.role !== "specialist") return;
+
+      target.role = "user";
+      target.specialistNumber = null;
+      target.specialistAvatarIndex = null;
+
+      saveState();
+      renderSidebar();
+      renderActiveChat();
+      openUserProfile(userId);
+    }
+
+    function changeSpecialistAvatar(userId, avatarIndex) {
+      const me = getCurrentUser();
+      if (!me || me.role !== "owner") return;
+      const target = getUserById(userId);
+      if (!target || target.role !== "specialist") return;
+
+      // Проверяем, что аватарка не занята другим специалистом
+      const taken = state.users.some(
+        u => u.role === "specialist" && u.id !== target.id && Number(u.specialistAvatarIndex) === Number(avatarIndex)
+      );
+      if (taken) return;
+
+      target.specialistAvatarIndex = Number(avatarIndex);
+      saveState();
+      renderSidebar();
+      renderActiveChat();
+      openUserProfile(userId);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // Стартовый рендер логотипа на экране входа
+    document.getElementById("authLogo").innerHTML = getPulseLogoSVG(48);
+    initApp();
+  </script>
 </body>
 </html>
